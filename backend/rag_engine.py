@@ -19,6 +19,13 @@ except ImportError:
     logger.warning('[RAG] chromadb not installed. RAG search will use keyword fallback.')
 
 try:
+    # Suppress Hugging Face unauthenticated request warnings
+    from huggingface_hub.utils import logging as hf_logging
+    hf_logging.set_verbosity_error()
+except ImportError:
+    pass
+
+try:
     from sentence_transformers import SentenceTransformer
     ST_AVAILABLE = True
 except ImportError:
