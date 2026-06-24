@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% block title %}Learning Center — Smart Calculator AI{% endblock %}
+
+{% block extra_css %}
+<style>
+.learning-layout { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+.learning-header { text-align:center; margin-bottom:3rem; }
+.learning-header h1 { font-size:2.2rem; font-weight:800; letter-spacing:-0.02em; margin-bottom:0.6rem; }
+.learning-header p { color:var(--text-secondary); font-size:1rem; max-width:540px; margin:0 auto; }
+
+/* Topic cards */
+.topics-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.25rem; margin-bottom:3rem; }
+.topic-card {
+  padding:1.5rem; border-radius:var(--radius-xl);
+  cursor:pointer; transition:all 0.3s;
+  position:relative; overflow:hidden;
+}
+.topic-card::before { content:''; position:absolute; inset:0; background:var(--gradient-brand); opacity:0; transition:opacity 0.3s; }
+.topic-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
+.topic-card:hover::before { opacity:0.04; }
+.topic-icon { font-size:2rem; margin-bottom:0.75rem; }
+.topic-title { font-size:1rem; font-weight:700; margin-bottom:0.4rem; }
+.topic-desc { font-size:0.82rem; color:var(--text-secondary); line-height:1.55; }
+.topic-count { display:inline-block; margin-top:0.75rem; font-size:0.72rem; padding:2px 8px; border-radius:20px;
+  background:rgba(108,99,255,0.15); color:var(--brand-primary); font-weight:600; }
+
+/* Quiz */
+.quiz-section { margin-bottom:3rem; }
+.section-heading { font-size:1.3rem; font-weight:700; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem; }
+.quiz-card {
+  padding:1.75rem; border-radius:var(--radius-xl);
+  margin-bottom:1rem;
+}
+.quiz-question { font-size:1rem; font-weight:600; margin-bottom:1.25rem; line-height:1.5; }
+.quiz-options { display:grid; gap:0.6rem; margin-bottom:1.25rem; }
+.quiz-option {
+  padding:0.75rem 1rem; border-radius:var(--radius-md);
+  border:1px solid var(--border-color); background:var(--bg-tertiary);
+  cursor:pointer; transition:all var(--t-fast); font-size:0.9rem;
+  text-align:left; font-family:var(--font-ui); color:var(--text-primary);
+}
+.quiz-option:hover { border-color:var(--brand-primary); background:rgba(108,99,255,0.08); }
+.quiz-option.correct { border-color:var(--brand-green); background:rgba(16,185,129,0.12); color:#6ee7b7; }
+.quiz-option.wrong { border-color:#ef4444; background:rgba(239,68,68,0.1); color:#fca5a5; }
+.quiz-option:disabled { cursor:not-allowed; }
+.quiz-feedback { padding:0.75rem 1rem; border-radius:var(--radius-sm); font-size:0.875rem; display:none; }
+.quiz-feedback.correct { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7; display:block; }
+.quiz-feedback.wrong { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; display:block; }
+.quiz-score { text-align:center; font-size:1.1rem; font-weight:700; padding:1rem; color:var(--brand-primary); }
+
+/* Formula Flashcards */
+.flashcard-wrap { perspective:1000px; margin-bottom:3rem; }
+.flashcard {
+  width:100%; max-width:580px; height:200px; margin:0 auto;
+  cursor:pointer; transform-style:preserve-3d; transition:transform 0.6s;
+  position:relative;
+}
+.flashcard.flipped { transform:rotateY(180deg); }
+.flashcard-face {
+  position:absolute; inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border-radius:var(--radius-xl);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:2rem;
+  border:1px solid var(--glass-border);
+  background:var(--glass-bg);
+  backdrop-filter:var(--glass-blur);
+}
+.flashcard-back { transform:rotateY(180deg); background:linear-gradient(135deg,rgba(108,99,255,0.15),rgba(168,85,247,0.1)); }
+.fc-label { font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.75rem; }
+.fc-question { font-size:1.15rem; font-weight:700; text-align:center; }
+.fc-answer { font-family:var(--font-mono); font-size:1rem; color:var(--brand-primary); text-align:center; line-height:1.6; }
+.fc-hint { font-size:0.78rem; color:var(--text-secondary); margin-top:0.5rem; text-align:center; }
+.flashcard-nav { display:flex; gap:1rem; justify-content:center; margin-top:1rem; align-items:center; }
+.fc-count { font-size:0.85rem; color:var(--text-secondary); }
+
+/* Cheat Sheets */
+.cheatsheet-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1.25rem; }
+.cheatsheet-card {
+  padding:1.25rem; border-radius:var(--radius-xl);
+}
+.cheatsheet-title { font-size:0.9rem; font-weight:700; margin-bottom:1rem; color:var(--brand-primary); display:flex; align-items:center; gap:0.5rem; }
+.cheatsheet-row { display:flex; justify-content:space-between; align-items:flex-start; padding:0.45rem 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.82rem; gap:1rem; }
+.cheatsheet-row:last-child { border-bottom:none; }
+.cheat-formula { font-family:var(--font-mono); color:var(--brand-primary); flex-shrink:0; }
+.cheat-desc { color:var(--text-secondary); text-align:right; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="learning-layout">
+
+  <div class="learning-header">
+    <h1>🎓 Learning <span class="gradient-text">Center</span></h1>
+    <p>Strengthen your math skills with interactive quizzes, formula flashcards, and cheat sheets.</p>
+  </div>
+
+  <!-- Topic Categories -->
+  <div class="topics-grid">
+    {% set topics = [
+      ('📐','Algebra','Equations, polynomials, sequences, logarithms',12),
+      ('📏','Trigonometry','Angles, identities, sine/cosine/tangent rules',10),
+      ('📊','Calculus','Derivatives, integrals, limits, Taylor series',14),
+      ('📈','Statistics','Mean, variance, distributions, regression',11),
+      ('💰','Financial Math','Interest, EMI, investments, returns',8),
+      ('🔢','Linear Algebra','Matrices, determinants, eigenvalues, vectors',9),
+      ('⚛️','Physics','Mechanics, circuits, waves, thermodynamics',10),
+      ('🔐','Number Theory','Primes, GCD, modular arithmetic, Euler',7),
+      ('🌀','Complex Numbers',"Argand plane, polar form, Euler's formula",6),
+    ] %}
+    {% for icon, title, desc, count in topics %}
+    <div class="topic-card glass" onclick="startTopic('{{ title.lower() }}')">
+      <div class="topic-icon">{{ icon }}</div>
+      <div class="topic-title">{{ title }}</div>
+      <div class="topic-desc">{{ desc }}</div>
+      <span class="topic-count">{{ count }} Topics</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Quick Quiz -->
+  <div class="quiz-section">
+    <div class="section-heading">🧩 Daily Quiz <span style="font-size:0.78rem;font-weight:400;color:var(--text-muted)">Test your knowledge</span></div>
+    <div class="glass quiz-card">
+      <div class="quiz-score" id="quizScore" style="display:none"></div>
+      <div id="quizContainer">
+        <div class="quiz-question" id="quizQuestion">Loading quiz…</div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <button class="btn-primary" id="quizNext" onclick="nextQuestion()" style="display:none;margin-top:0.5rem">Next →</button>
+      </div>
+      <div style="display:flex;gap:0.75rem;margin-top:1rem;flex-wrap:wrap">
+        <button class="btn-outline" onclick="initQuiz()">🔄 New Quiz</button>
+        <span id="quizProgress" style="align-self:center;font-size:0.82rem;color:var(--text-muted)"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formula Flashcards -->
+  <div class="quiz-section">
+    <div class="section-heading">🃏 Formula Flashcards <span style="font-size:0.78rem;font-weight:400;color:var(--text-muted)">Click card to flip</span></div>
+    <div class="flashcard-wrap">
+      <div class="flashcard glass" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-face flashcard-front">
+          <div class="fc-label">What is…</div>
+          <div class="fc-question" id="fcQuestion">Loading…</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="fc-label">Answer</div>
+          <div class="fc-answer" id="fcAnswer"></div>
+          <div class="fc-hint" id="fcHint"></div>
+        </div>
+      </div>
+      <div class="flashcard-nav">
+        <button class="btn-outline" onclick="prevCard()">← Prev</button>
+        <span class="fc-count" id="fcCount">1 / 1</span>
+        <button class="btn-primary" onclick="nextCard()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cheat Sheets -->
+  <div class="quiz-section">
+    <div class="section-heading">📋 Formula Cheat Sheets</div>
+    <div class="cheatsheet-grid">
+
+      <div class="cheatsheet-card glass">
+        <div class="cheatsheet-title">📐 Algebra</div>
+        <div class="cheatsheet-row"><span class="cheat-formula">x=(-b±√Δ)/2a</span><span class="cheat-desc">Quadratic formula</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">a²-b²=(a+b)(a-b)</span><span class="cheat-desc">Difference of squares</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">Sₙ=n(a+l)/2</span><span class="cheat-desc">AP sum</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">Sₙ=a(rⁿ-1)/(r-1)</span><span class="cheat-desc">GP sum</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">log(ab)=log(a)+log(b)</span><span class="cheat-desc">Log product rule</span></div>
+      </div>
+
+      <div class="cheatsheet-card glass">
+        <div class="cheatsheet-title">📏 Trigonometry</div>
+        <div class="cheatsheet-row"><span class="cheat-formula">sin²θ+cos²θ=1</span><span class="cheat-desc">Pythagorean identity</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">sin(2θ)=2sinθcosθ</span><span class="cheat-desc">Double angle</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">a/sinA=b/sinB</span><span class="cheat-desc">Sine rule</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">c²=a²+b²-2ab cosC</span><span class="cheat-desc">Cosine rule</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">tanθ=sinθ/cosθ</span><span class="cheat-desc">Tangent identity</span></div>
+      </div>
+
+      <div class="cheatsheet-card glass">
+        <div class="cheatsheet-title">📊 Calculus</div>
+        <div class="cheatsheet-row"><span class="cheat-formula">d/dx[xⁿ]=nxⁿ⁻¹</span><span class="cheat-desc">Power rule</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">∫xⁿ dx=xⁿ⁺¹/(n+1)+C</span><span class="cheat-desc">Integration</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">(fg)′=f′g+fg′</span><span class="cheat-desc">Product rule</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">d/dx[f(g)]=f′(g)g′</span><span class="cheat-desc">Chain rule</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">d/dx[eˣ]=eˣ</span><span class="cheat-desc">Exponential</span></div>
+      </div>
+
+      <div class="cheatsheet-card glass">
+        <div class="cheatsheet-title">📈 Statistics</div>
+        <div class="cheatsheet-row"><span class="cheat-formula">μ=Σx/n</span><span class="cheat-desc">Arithmetic mean</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">σ=√[Σ(x-μ)²/n]</span><span class="cheat-desc">Std deviation</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">P(X=k)=C(n,k)pᵏqⁿ⁻ᵏ</span><span class="cheat-desc">Binomial distribution</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">z=(x-μ)/σ</span><span class="cheat-desc">Z-score</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">r=Σ(x-x̄)(y-ȳ)/nσxσy</span><span class="cheat-desc">Pearson correlation</span></div>
+      </div>
+
+      <div class="cheatsheet-card glass">
+        <div class="cheatsheet-title">💰 Financial</div>
+        <div class="cheatsheet-row"><span class="cheat-formula">A=P(1+r/n)^nt</span><span class="cheat-desc">Compound interest</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">EMI=Pr(1+r)ⁿ/((1+r)ⁿ-1)</span><span class="cheat-desc">Loan EMI</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">SI=Prt</span><span class="cheat-desc">Simple interest</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">Rule of 72: t=72/r</span><span class="cheat-desc">Doubling time</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">NPV=Σ CFₜ/(1+r)ᵗ</span><span class="cheat-desc">Net present value</span></div>
+      </div>
+
+      <div class="cheatsheet-card glass">
+        <div class="cheatsheet-title">⚛️ Physics</div>
+        <div class="cheatsheet-row"><span class="cheat-formula">F=ma</span><span class="cheat-desc">Newton's 2nd law</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">E=mc²</span><span class="cheat-desc">Mass-energy equivalence</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">KE=½mv²</span><span class="cheat-desc">Kinetic energy</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">V=IR</span><span class="cheat-desc">Ohm's law</span></div>
+        <div class="cheatsheet-row"><span class="cheat-formula">v=fλ</span><span class="cheat-desc">Wave equation</span></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Quiz data ─────────────────────────────────────────────────────────────────
+const QUESTIONS = [
+  { q: 'What is the derivative of sin(x)?', opts: ['cos(x)', '-cos(x)', 'sin(x)', 'tan(x)'], ans: 0, exp: 'd/dx[sin(x)] = cos(x). This follows the standard derivative rules.' },
+  { q: 'Solve: x² - 5x + 6 = 0', opts: ['x=2,3', 'x=1,6', 'x=-2,-3', 'x=2,-3'], ans: 0, exp: 'Using quadratic formula or factoring: (x-2)(x-3)=0 → x=2 or x=3.' },
+  { q: 'What does Σxᵢ/n calculate?', opts: ['Arithmetic Mean', 'Variance', 'Median', 'Mode'], ans: 0, exp: 'Σxᵢ/n is the formula for the arithmetic mean (average) of a dataset.' },
+  { q: 'Which identity is correct?', opts: ['sin²x+cos²x=1', 'sin²x-cos²x=1', 'sin(x)+cos(x)=1', 'sin(x)cos(x)=1'], ans: 0, exp: 'The Pythagorean trigonometric identity: sin²θ + cos²θ = 1.' },
+  { q: 'EMI formula uses which variables?', opts: ['Principal, Rate, Tenure', 'Principal, Profit, Time', 'Rate, Risk, Time', 'Balance, Rate, Tax'], ans: 0, exp: 'EMI = P·r·(1+r)ⁿ / ((1+r)ⁿ-1), where P=principal, r=monthly rate, n=months.' },
+  { q: 'What is log(ab) equal to?', opts: ['log(a)+log(b)', 'log(a)·log(b)', 'log(a-b)', 'log(a)/log(b)'], ans: 0, exp: 'Logarithm product rule: log(ab) = log(a) + log(b).' },
+  { q: 'Euler\'s identity is e^(iπ) + ? = 0', opts: ['1', '-1', 'π', 'i'], ans: 0, exp: 'e^(iπ) + 1 = 0 is Euler\'s identity, linking e, i, π, 1, and 0.' },
+  { q: 'What is det([[2,3],[1,4]])?', opts: ['5', '11', '8', '-5'], ans: 0, exp: 'det = ad-bc = 2×4 - 3×1 = 8-3 = 5.' },
+  { q: 'The chain rule states d/dx[f(g(x))] = ?', opts: ["f'(g(x))·g'(x)", "f'(x)·g'(x)", "f(g'(x))", "g'(f(x))"], ans: 0, exp: 'Chain rule: the derivative of a composition is f\'(outer) × g\'(inner).' },
+  { q: '∫x² dx = ?', opts: ['x³/3 + C', '2x + C', 'x³ + C', '3x + C'], ans: 0, exp: 'Power rule for integration: ∫xⁿ dx = xⁿ⁺¹/(n+1) + C. For n=2: x³/3 + C.' },
+];
+
+let qIdx = 0, score = 0, answered = false, shuffled = [];
+
+function initQuiz() {
+  shuffled = [...QUESTIONS].sort(() => Math.random()-0.5).slice(0, 5);
+  qIdx = 0; score = 0;
+  document.getElementById('quizScore').style.display = 'none';
+  document.getElementById('quizContainer').style.display = '';
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = shuffled[qIdx];
+  document.getElementById('quizProgress').textContent = `Question ${qIdx+1} of ${shuffled.length}`;
+  document.getElementById('quizQuestion').textContent = q.q;
+  document.getElementById('quizFeedback').className = 'quiz-feedback';
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizNext').style.display = 'none';
+
+  document.getElementById('quizOptions').innerHTML = q.opts.map((opt, i) =>
+    `<button class="quiz-option" onclick="answerQuiz(${i})">${escapeHtml(opt)}</button>`
+  ).join('');
+}
+
+function answerQuiz(chosen) {
+  if (answered) return;
+  answered = true;
+  const q = shuffled[qIdx];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === chosen) btn.classList.add('wrong');
+  });
+  const fb = document.getElementById('quizFeedback');
+  if (chosen === q.ans) {
+    score++;
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = '✓ Correct! ' + q.exp;
+  } else {
+    fb.className = 'quiz-feedback wrong';
+    fb.textContent = '✗ Incorrect. ' + q.exp;
+  }
+  document.getElementById('quizNext').style.display = '';
+}
+
+function nextQuestion() {
+  qIdx++;
+  if (qIdx >= shuffled.length) {
+    document.getElementById('quizContainer').style.display = 'none';
+    const sc = document.getElementById('quizScore');
+    sc.style.display = '';
+    const pct = Math.round(score/shuffled.length*100);
+    const emoji = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📚';
+    sc.innerHTML = `${emoji} Score: <span style="color:var(--brand-primary)">${score}/${shuffled.length}</span> (${pct}%)
+      <br/><button class="btn-outline" onclick="initQuiz()" style="margin-top:0.75rem">Try Again</button>`;
+  } else {
+    showQuestion();
+  }
+}
+
+// ── Flashcards ─────────────────────────────────────────────────────────────────
+const FLASHCARDS = [
+  { q: 'The Quadratic Formula', a: 'x = (-b ± √(b²-4ac)) / 2a', hint: 'For ax²+bx+c=0, discriminant Δ=b²-4ac' },
+  { q: "Pythagorean Theorem", a: 'a² + b² = c²', hint: 'Works only for right triangles (c is hypotenuse)' },
+  { q: 'Derivative of eˣ', a: 'd/dx[eˣ] = eˣ', hint: 'eˣ is its own derivative — unique property!' },
+  { q: 'Fundamental theorem of Calculus', a: '∫ₐᵇ f(x)dx = F(b) - F(a)', hint: 'F is the antiderivative of f' },
+  { q: "Euler's Identity", a: 'e^(iπ) + 1 = 0', hint: 'Links 5 fundamental constants: e, i, π, 1, 0' },
+  { q: 'Standard deviation formula', a: 'σ = √[Σ(xᵢ-μ)²/n]', hint: 'Measures spread; population version uses n, sample uses n-1' },
+  { q: 'Compound Interest formula', a: 'A = P(1 + r/n)^(nt)', hint: 'P=principal, r=annual rate, n=compounds/year, t=years' },
+  { q: '2×2 Matrix Determinant', a: 'det([[a,b],[c,d]]) = ad - bc', hint: 'Multiply diagonals and subtract' },
+  { q: 'Binomial Expansion', a: '(a+b)ⁿ = Σ C(n,k)·aⁿ⁻ᵏ·bᵏ', hint: 'C(n,k) = n! / (k!(n-k)!) are binomial coefficients' },
+  { q: 'Product Rule of Differentiation', a: '(uv)′ = u′v + uv′', hint: 'Derivative of product = first×deriv(second) + second×deriv(first)' },
+  { q: 'Normal Distribution PDF', a: 'f(x) = (1/σ√2π)e^(-(x-μ)²/2σ²)', hint: '68-95-99.7% rule for ±1σ, ±2σ, ±3σ' },
+  { q: "Newton's Second Law", a: 'F = ma', hint: 'Force equals mass times acceleration' },
+];
+
+let fcIdx = 0, flipped = false;
+function updateFlashcard() {
+  const fc = FLASHCARDS[fcIdx];
+  document.getElementById('fcQuestion').textContent = fc.q;
+  document.getElementById('fcAnswer').textContent = fc.a;
+  document.getElementById('fcHint').textContent = fc.hint || '';
+  document.getElementById('fcCount').textContent = `${fcIdx+1} / ${FLASHCARDS.length}`;
+  // Reset flip
+  const card = document.getElementById('flashcard');
+  card.classList.remove('flipped');
+  flipped = false;
+}
+function flipCard() {
+  const card = document.getElementById('flashcard');
+  flipped = !flipped;
+  card.classList.toggle('flipped', flipped);
+}
+function nextCard() { fcIdx=(fcIdx+1)%FLASHCARDS.length; updateFlashcard(); }
+function prevCard() { fcIdx=(fcIdx-1+FLASHCARDS.length)%FLASHCARDS.length; updateFlashcard(); }
+
+function startTopic(t) {
+  toast(`Opening ${t} topic…`, 'info', 1500);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Initialize
+initQuiz();
+updateFlashcard();
+</script>
+{% endblock %}

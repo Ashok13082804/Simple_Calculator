@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Login — Smart Calculator AI{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-bg { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem;
+  background: radial-gradient(ellipse at 20% 50%, rgba(108,99,255,0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(168,85,247,0.10) 0%, transparent 60%),
+              var(--bg-primary); }
+.auth-wrap { display:flex; gap:3rem; align-items:center; max-width:960px; width:100%; }
+.auth-left { flex:1; display:none; }
+@media(min-width:900px){ .auth-left { display:block; } }
+.auth-left-title { font-size:2.5rem; font-weight:800; line-height:1.2; margin-bottom:1rem; }
+.auth-left-sub { color:var(--text-secondary); margin-bottom:2rem; }
+.auth-feature { display:flex; gap:0.75rem; align-items:flex-start; margin-bottom:1rem; }
+.auth-feat-icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+.auth-feat-text h4 { font-size:0.9rem; font-weight:600; margin-bottom:0.2rem; }
+.auth-feat-text p { font-size:0.8rem; color:var(--text-secondary); }
+
+.auth-card { flex:0 0 400px; }
+.auth-panel { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:24px;
+  padding:2.5rem; backdrop-filter:blur(20px); box-shadow:0 24px 60px rgba(0,0,0,0.3); }
+.auth-logo { display:flex; align-items:center; gap:0.75rem; margin-bottom:2rem; }
+.auth-logo-icon { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#6c63ff,#a855f7);
+  display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#fff; font-weight:800; }
+.auth-logo-text { font-size:1.2rem; font-weight:700; }
+.auth-logo-badge { font-size:0.7rem; padding:2px 8px; background:rgba(108,99,255,0.2); color:#a78bfa; border-radius:20px; font-weight:600; }
+
+/* Tabs */
+.auth-tabs { display:flex; gap:0; background:var(--bg-tertiary); border-radius:12px; padding:4px; margin-bottom:2rem; }
+.auth-tab { flex:1; padding:0.6rem; text-align:center; border-radius:9px; font-size:0.9rem; font-weight:500;
+  cursor:pointer; transition:all 0.2s; color:var(--text-secondary); border:none; background:none; }
+.auth-tab.active { background:var(--glass-bg); color:var(--text-primary); box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+
+/* Form */
+.form-group { margin-bottom:1.25rem; }
+.form-label { display:block; font-size:0.85rem; font-weight:500; margin-bottom:0.4rem; color:var(--text-secondary); }
+.form-input { width:100%; padding:0.75rem 1rem; background:var(--bg-tertiary); border:1px solid var(--border-color);
+  border-radius:10px; color:var(--text-primary); font-size:0.95rem; font-family:inherit;
+  transition:all 0.2s; outline:none; box-sizing:border-box; }
+.form-input:focus { border-color:#6c63ff; box-shadow:0 0 0 3px rgba(108,99,255,0.15); }
+.form-input.error { border-color:#ef4444; }
+
+.btn-auth { width:100%; padding:0.85rem; background:linear-gradient(135deg,#6c63ff,#a855f7);
+  color:#fff; border:none; border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer;
+  transition:all 0.3s; margin-top:0.5rem; font-family:inherit; }
+.btn-auth:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(108,99,255,0.4); }
+.btn-auth:active { transform:translateY(0); }
+.btn-auth:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+
+.auth-divider { text-align:center; color:var(--text-secondary); font-size:0.8rem; margin:1rem 0;
+  position:relative; }
+.auth-divider::before, .auth-divider::after { content:''; position:absolute; top:50%; width:40%; height:1px; background:var(--border-color); }
+.auth-divider::before { left:0; } .auth-divider::after { right:0; }
+
+.form-errors { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:8px;
+  padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.85rem; color:#fca5a5; }
+.form-errors li { margin-bottom:0.25rem; }
+
+/* Floating math symbols */
+.auth-symbols { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.auth-sym { position:absolute; opacity:0.05; font-size:4rem; color:#a78bfa; font-family:'JetBrains Mono',monospace;
+  animation:float-sym 8s infinite ease-in-out; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-symbols">
+  <span class="auth-sym" style="top:10%;left:5%;animation-delay:0s">∫</span>
+  <span class="auth-sym" style="top:70%;left:2%;animation-delay:1s">π</span>
+  <span class="auth-sym" style="top:30%;right:5%;animation-delay:2s">∑</span>
+  <span class="auth-sym" style="top:80%;right:8%;animation-delay:0.5s">√</span>
+  <span class="auth-sym" style="top:50%;left:50%;animation-delay:3s">∞</span>
+</div>
+
+<div class="auth-bg" style="position:relative;z-index:1;">
+  <div class="auth-wrap">
+    <!-- Left side (desktop) -->
+    <div class="auth-left">
+      <a href="{{ url_for('landing') }}" style="display:inline-flex;align-items:center;gap:0.5rem;color:var(--text-secondary);font-size:0.9rem;text-decoration:none;margin-bottom:2rem;">
+        ← Back to Home
+      </a>
+      <h2 class="auth-left-title">
+        Your <span class="gradient-text">Math</span><br />Superpower<br />Awaits
+      </h2>
+      <p class="auth-left-sub">Join thousands of students, engineers, and researchers using SmartCalc AI.</p>
+
+      <div class="auth-feature">
+        <div class="auth-feat-icon" style="background:rgba(108,99,255,0.2)">🧮</div>
+        <div class="auth-feat-text">
+          <h4>12 Calculator Modes</h4>
+          <p>From basic to quantum-level calculations</p>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <div class="auth-feat-icon" style="background:rgba(6,182,212,0.2)">📚</div>
+        <div class="auth-feat-text">
+          <h4>RAG Knowledge Base</h4>
+          <p>500+ formulas with semantic search</p>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <div class="auth-feat-icon" style="background:rgba(16,185,129,0.2)">🤖</div>
+        <div class="auth-feat-text">
+          <h4>AI Step-by-Step</h4>
+          <p>Every calculation fully explained</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth card -->
+    <div class="auth-card">
+      <div class="auth-panel">
+        <div class="auth-logo">
+          <div class="auth-logo-icon">∑</div>
+          <div>
+            <div class="auth-logo-text">SmartCalc</div>
+            <div class="auth-logo-badge">AI POWERED</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Sign In</button>
+          <button class="auth-tab" id="signupTab" onclick="switchTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Error container -->
+        <div id="authErrors" style="display:none;" class="form-errors"><ul id="authErrorList"></ul></div>
+        <div id="authSuccess" style="display:none;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:0.75rem 1rem;margin-bottom:1rem;font-size:0.85rem;color:#6ee7b7;"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginIdentifier">Username or Email</label>
+            <input type="text" class="form-input" id="loginIdentifier" name="identifier"
+                   placeholder="Enter username or email" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" class="form-input" id="loginPassword" name="password"
+                   placeholder="Enter password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn-auth" id="loginBtn">Sign In →</button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signupForm" style="display:none;">
+          <div class="form-group">
+            <label class="form-label" for="regUsername">Username</label>
+            <input type="text" class="form-input" id="regUsername" name="username"
+                   placeholder="3-30 alphanumeric characters" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email</label>
+            <input type="email" class="form-input" id="regEmail" name="email"
+                   placeholder="your@email.com" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPassword">Password</label>
+            <input type="password" class="form-input" id="regPassword" name="password"
+                   placeholder="Minimum 8 characters" autocomplete="new-password" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regConfirm">Confirm Password</label>
+            <input type="password" class="form-input" id="regConfirm" name="confirm_password"
+                   placeholder="Repeat password" autocomplete="new-password" required />
+          </div>
+          <button type="submit" class="btn-auth" id="signupBtn">Create Account →</button>
+        </form>
+
+        <div class="auth-divider" style="margin-top:1.5rem;">🔒 Secure • Local • Offline</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script>
+function switchTab(tab) {
+  document.getElementById('loginForm').style.display  = tab === 'login'  ? '' : 'none';
+  document.getElementById('signupForm').style.display = tab === 'signup' ? '' : 'none';
+  document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+  document.getElementById('signupTab').classList.toggle('active', tab === 'signup');
+  clearErrors();
+}
+function clearErrors() {
+  document.getElementById('authErrors').style.display = 'none';
+  document.getElementById('authSuccess').style.display = 'none';
+  document.getElementById('authErrorList').innerHTML = '';
+}
+function showErrors(errs) {
+  const box = document.getElementById('authErrors');
+  const ul  = document.getElementById('authErrorList');
+  ul.innerHTML = errs.map(e => `<li>${e}</li>`).join('');
+  box.style.display = '';
+}
+function showSuccess(msg) {
+  const el = document.getElementById('authSuccess');
+  el.textContent = msg; el.style.display = '';
+}
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = loading;
+  btn.textContent = loading ? 'Please wait...' : (btnId === 'loginBtn' ? 'Sign In →' : 'Create Account →');
+}
+
+// Login
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); clearErrors();
+  setLoading('loginBtn', true);
+  const data = { identifier: document.getElementById('loginIdentifier').value,
+                  password: document.getElementById('loginPassword').value };
+  try {
+    const res = await fetch('/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.CSRF_TOKEN },
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    if (json.success) { window.location.href = json.redirect || '/dashboard'; }
+    else showErrors([json.error || 'Login failed']);
+  } catch (err) { showErrors(['Network error. Please try again.']); }
+  setLoading('loginBtn', false);
+});
+
+// Signup
+document.getElementById('signupForm').addEventListener('submit', async e => {
+  e.preventDefault(); clearErrors();
+  setLoading('signupBtn', true);
+  const data = {
+    username: document.getElementById('regUsername').value,
+    email: document.getElementById('regEmail').value,
+    password: document.getElementById('regPassword').value,
+    confirm_password: document.getElementById('regConfirm').value
+  };
+  try {
+    const res = await fetch('/auth/signup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.CSRF_TOKEN },
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    if (json.success) { showSuccess('Account created! Redirecting...'); setTimeout(() => window.location.href = json.redirect || '/dashboard', 1000); }
+    else showErrors(json.errors || [json.error || 'Signup failed']);
+  } catch (err) { showErrors(['Network error. Please try again.']); }
+  setLoading('signupBtn', false);
+});
+
+// Set CSRF token globally
+window.CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').content;
+</script>
+{% endblock %}

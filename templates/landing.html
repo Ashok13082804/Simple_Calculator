@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block title %}Smart Calculator AI — Offline AI Math Platform{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}" />
+{% endblock %}
+
+{% block content %}
+<!-- Canvas Background -->
+<canvas id="mathCanvas" class="math-canvas"></canvas>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge animate-in">
+      <span class="badge-dot"></span>
+      100% Offline · No API Keys Required
+    </div>
+    <h1 class="hero-title animate-in delay-1">
+      The <span class="gradient-text">Smartest</span><br />
+      Calculator Ever Built
+    </h1>
+    <p class="hero-sub animate-in delay-2">
+      Combine traditional math with <strong>AI reasoning</strong>, <strong>RAG knowledge retrieval</strong>,
+      and <strong>step-by-step explanations</strong> — all running locally on your machine.
+    </p>
+    <div class="hero-actions animate-in delay-3">
+      <a href="{{ url_for('auth.login') }}" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Get Started Free
+      </a>
+      <a href="#features" class="btn-outline">Explore Features</a>
+    </div>
+    <div class="hero-stats animate-in delay-4">
+      <div class="stat">
+        <span class="stat-num" data-target="12">0</span>
+        <span class="stat-label">Calculator Modes</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num" data-target="500">0</span><span class="stat-num-suffix">+</span>
+        <span class="stat-label">Built-in Formulas</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-num" data-target="100">0</span><span class="stat-num-suffix">%</span>
+        <span class="stat-label">Offline</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator Preview -->
+  <div class="hero-preview animate-in delay-2">
+    <div class="preview-card glass">
+      <div class="preview-header">
+        <div class="preview-dots">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        </div>
+        <span class="preview-title">SmartCalc AI</span>
+      </div>
+      <div class="preview-display">
+        <div class="preview-expr" id="previewExpr">∫₀^π sin(x) dx</div>
+        <div class="preview-result" id="previewResult">= 2</div>
+      </div>
+      <div class="preview-ai">
+        <div class="ai-bubble">
+          <div class="ai-icon">🤖</div>
+          <div class="ai-text">
+            <div class="ai-step">Step 1: Antiderivative of sin(x) is −cos(x)</div>
+            <div class="ai-step">Step 2: [−cos(π)] − [−cos(0)] = 1 − (−1) = <b>2</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Feature Strip -->
+<section class="feature-strip">
+  <div class="strip-items">
+    <div class="strip-item">🧮 Scientific Calculator</div>
+    <div class="strip-sep">·</div>
+    <div class="strip-item">📊 Statistics Engine</div>
+    <div class="strip-sep">·</div>
+    <div class="strip-item">📈 Interactive Graphing</div>
+    <div class="strip-sep">·</div>
+    <div class="strip-item">🤖 AI Chat Assistant</div>
+    <div class="strip-sep">·</div>
+    <div class="strip-item">🔢 Matrix Calculator</div>
+    <div class="strip-sep">·</div>
+    <div class="strip-item">💰 Financial Tools</div>
+    <div class="strip-sep">·</div>
+    <div class="strip-item">📚 RAG Knowledge Base</div>
+    <div class="strip-sep">·</div>
+    <div class="strip-item">📄 PDF Reports</div>
+  </div>
+</section>
+
+<!-- Features Grid -->
+<section class="features" id="features">
+  <div class="section-header">
+    <h2 class="section-title">Everything You Need</h2>
+    <p class="section-sub">One platform for all your mathematical needs — from basic arithmetic to advanced AI-powered calculations.</p>
+  </div>
+
+  <div class="features-grid">
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #6c63ff, #a855f7)">∑</div>
+      <h3>12 Calculator Modes</h3>
+      <p>Basic, Scientific, Engineering, Financial, Matrix, Complex, Statistical, Graph, Equation Solver, Unit Converter, Base Converter & more.</p>
+    </div>
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #06b6d4, #3b82f6)">🤖</div>
+      <h3>AI Step-by-Step</h3>
+      <p>Every calculation explained with human-readable steps using SymPy's symbolic engine. Optionally powered by Ollama (Llama3/Mistral).</p>
+    </div>
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #f59e0b, #ef4444)">📚</div>
+      <h3>RAG Knowledge System</h3>
+      <p>ChromaDB vector database with 500+ formulas. Semantic search using Sentence Transformers. All completely offline.</p>
+    </div>
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #10b981, #06b6d4)">📈</div>
+      <h3>Interactive Graphing</h3>
+      <p>2D & 3D graphs with Plotly.js. Plot multiple functions, parametric equations, polar graphs — all with zoom and pan.</p>
+    </div>
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #f43f5e, #ec4899)">🔒</div>
+      <h3>Secure Auth</h3>
+      <p>bcrypt password hashing, session management, CSRF protection, XSS prevention, and input sanitization built-in.</p>
+    </div>
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #8b5cf6, #6366f1)">📄</div>
+      <h3>PDF Reports</h3>
+      <p>Generate and download complete calculation reports with step-by-step solutions, formula references, and graphs.</p>
+    </div>
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #0ea5e9, #6366f1)">💬</div>
+      <h3>AI Chat Assistant</h3>
+      <p>Ask mathematical questions in plain English. Get formula explanations, solve word problems, and compare methods.</p>
+    </div>
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #f59e0b, #f97316)">📊</div>
+      <h3>Dashboard Analytics</h3>
+      <p>Track your daily usage, most-used formulas, learning progress, and calculation history with beautiful charts.</p>
+    </div>
+
+    <div class="feature-card glass animate-card">
+      <div class="feature-icon" style="background: linear-gradient(135deg, #10b981, #84cc16)">🎓</div>
+      <h3>Learning Mode</h3>
+      <p>Interactive tutorials, formula quizzes, challenge problems, and mathematical puzzles to sharpen your skills.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- Tech Stack Section -->
+<section class="tech-section">
+  <div class="section-header">
+    <h2 class="section-title">Powered by Best-in-Class Tech</h2>
+    <p class="section-sub">A carefully curated stack for maximum performance and intelligence.</p>
+  </div>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-label">Backend</div>
+      <div class="tech-tags">
+        <span class="tech-tag">Flask</span>
+        <span class="tech-tag">SQLAlchemy</span>
+        <span class="tech-tag">SQLite</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-label">Math Engine</div>
+      <div class="tech-tags">
+        <span class="tech-tag accent">SymPy</span>
+        <span class="tech-tag accent">NumPy</span>
+        <span class="tech-tag accent">SciPy</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-label">AI / RAG</div>
+      <div class="tech-tags">
+        <span class="tech-tag purple">ChromaDB</span>
+        <span class="tech-tag purple">Sentence Transformers</span>
+        <span class="tech-tag purple">Ollama</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-label">Frontend</div>
+      <div class="tech-tags">
+        <span class="tech-tag green">Plotly.js</span>
+        <span class="tech-tag green">Chart.js</span>
+        <span class="tech-tag green">MathJax</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-card glass">
+    <h2>Ready to Supercharge Your Math?</h2>
+    <p>Free, offline, and open. No subscriptions. No API keys. Just pure mathematics intelligence.</p>
+    <a href="{{ url_for('auth.login') }}" class="btn-primary btn-lg">
+      Launch Smart Calculator →
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <div class="nav-logo small">∑</div>
+      <span>SmartCalc AI</span>
+    </div>
+    <p class="footer-text">Built with ❤️ for mathematics enthusiasts. Fully offline. Always free.</p>
+  </div>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script>
+  // Animated canvas background
+  const canvas = document.getElementById('mathCanvas');
+  const ctx = canvas.getContext('2d');
+  const symbols = ['∑','∫','π','∂','√','∞','∆','α','β','γ','θ','λ','φ','ψ','Ω','∈','∀','∃','≈','≤','≥','±','×','÷'];
+  let particles = [];
+
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * canvas.width;
+      this.y = canvas.height + 30;
+      this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+      this.size = 12 + Math.random() * 20;
+      this.speed = 0.3 + Math.random() * 0.7;
+      this.opacity = 0.04 + Math.random() * 0.1;
+      this.drift = (Math.random() - 0.5) * 0.3;
+    }
+    update() {
+      this.y -= this.speed; this.x += this.drift;
+      if (this.y < -40) this.reset();
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.opacity;
+      ctx.font = `${this.size}px JetBrains Mono, monospace`;
+      ctx.fillStyle = '#a78bfa';
+      ctx.fillText(this.symbol, this.x, this.y);
+      ctx.restore();
+    }
+  }
+
+  for (let i = 0; i < 60; i++) {
+    const p = new Particle();
+    p.y = Math.random() * canvas.height;
+    particles.push(p);
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // Counter animation
+  document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.floor(current);
+      if (current >= target) clearInterval(timer);
+    }, 30);
+  });
+
+  // Preview rotation
+  const previews = [
+    { expr: '∫₀^π sin(x) dx', result: '= 2', step1: 'Antiderivative: −cos(x)', step2: '[−cos(π)] − [−cos(0)] = 1+1 = 2' },
+    { expr: 'x² − 5x + 6 = 0', result: 'x = 2, 3', step1: 'Discriminant: 25−24 = 1', step2: 'x = (5±1)/2 → x=3 or x=2' },
+    { expr: 'det([[1,2],[3,4]])', result: '= −2', step1: 'det(A) = ad − bc', step2: '1×4 − 2×3 = 4−6 = −2' },
+    { expr: 'EMI(100000,8%,24mo)', result: '= ₹4,523', step1: 'P·r·(1+r)ⁿ / ((1+r)ⁿ−1)', step2: 'Monthly rate = 0.667%' },
+  ];
+  let pi = 0;
+  setInterval(() => {
+    pi = (pi+1) % previews.length;
+    const p = previews[pi];
+    document.getElementById('previewExpr').textContent = p.expr;
+    document.getElementById('previewResult').textContent = p.result;
+    document.querySelectorAll('.ai-step')[0].textContent = 'Step 1: ' + p.step1;
+    document.querySelectorAll('.ai-step')[1].innerHTML = 'Step 2: ' + p.step2;
+  }, 3000);
+
+  // Intersection observer for card animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.animate-card').forEach(el => observer.observe(el));
+</script>
+{% endblock %}

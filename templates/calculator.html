@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+{% block title %}Calculator — Smart Calculator AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/calculator.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="calc-layout">
+
+  <!-- Left: Mode Tabs + Calculator -->
+  <div class="calc-main">
+
+    <!-- Mode tabs -->
+    <div class="mode-tabs glass">
+      <button class="mode-tab active" data-mode="basic"       id="tab-basic">Basic</button>
+      <button class="mode-tab"        data-mode="scientific"  id="tab-scientific">Scientific</button>
+      <button class="mode-tab"        data-mode="symbolic"    id="tab-symbolic">Symbolic</button>
+      <button class="mode-tab"        data-mode="equation"    id="tab-equation">Equations</button>
+      <button class="mode-tab"        data-mode="matrix"      id="tab-matrix">Matrix</button>
+      <button class="mode-tab"        data-mode="statistics"  id="tab-statistics">Statistics</button>
+      <button class="mode-tab"        data-mode="financial"   id="tab-financial">Financial</button>
+      <button class="mode-tab"        data-mode="units"       id="tab-units">Units</button>
+      <button class="mode-tab"        data-mode="graph"       id="tab-graph">Graph</button>
+      <button class="mode-tab"        data-mode="base"        id="tab-base">Base Conv</button>
+      <button class="mode-tab"        data-mode="complex"     id="tab-complex">Complex</button>
+      <button class="mode-tab"        data-mode="percentage"  id="tab-percentage">Percentage</button>
+    </div>
+
+    <!-- ── Basic / Scientific / Symbolic / Complex ──────────────────────────── -->
+    <div class="calc-panel glass active" id="panel-basic">
+      <div class="calc-display">
+        <div class="display-expr" id="displayExpr">0</div>
+        <div class="display-result" id="displayResult"></div>
+      </div>
+      <!-- Scientific keyboard (hidden for basic) -->
+      <div class="sci-row" id="sciRow" style="display:none;">
+        <button class="sci-btn" onclick="insertFunc('sin(')">sin</button>
+        <button class="sci-btn" onclick="insertFunc('cos(')">cos</button>
+        <button class="sci-btn" onclick="insertFunc('tan(')">tan</button>
+        <button class="sci-btn" onclick="insertFunc('log(')">log</button>
+        <button class="sci-btn" onclick="insertFunc('ln(')">ln</button>
+        <button class="sci-btn" onclick="insertFunc('sqrt(')">√</button>
+        <button class="sci-btn" onclick="insertFunc('factorial(')">x!</button>
+        <button class="sci-btn" onclick="insertFunc('**')">xʸ</button>
+        <button class="sci-btn" onclick="insertFunc('pi')">π</button>
+        <button class="sci-btn" onclick="insertFunc('e')">e</button>
+        <button class="sci-btn" onclick="insertFunc('abs(')">|x|</button>
+        <button class="sci-btn" onclick="insertFunc('(')">( )</button>
+      </div>
+      <!-- Number pad -->
+      <div class="numpad">
+        <button class="nkey op" onclick="clearCalc()">AC</button>
+        <button class="nkey op" onclick="delChar()">⌫</button>
+        <button class="nkey op" onclick="insertChar('%')">%</button>
+        <button class="nkey op accent" onclick="insertChar('/')">÷</button>
+        <button class="nkey" onclick="insertChar('7')">7</button>
+        <button class="nkey" onclick="insertChar('8')">8</button>
+        <button class="nkey" onclick="insertChar('9')">9</button>
+        <button class="nkey op accent" onclick="insertChar('*')">×</button>
+        <button class="nkey" onclick="insertChar('4')">4</button>
+        <button class="nkey" onclick="insertChar('5')">5</button>
+        <button class="nkey" onclick="insertChar('6')">6</button>
+        <button class="nkey op accent" onclick="insertChar('-')">−</button>
+        <button class="nkey" onclick="insertChar('1')">1</button>
+        <button class="nkey" onclick="insertChar('2')">2</button>
+        <button class="nkey" onclick="insertChar('3')">3</button>
+        <button class="nkey op accent" onclick="insertChar('+')">+</button>
+        <button class="nkey wide" onclick="insertChar('0')">0</button>
+        <button class="nkey" onclick="insertChar('.')">.</button>
+        <button class="nkey op equal" onclick="calculate()">=</button>
+      </div>
+      <!-- Actions -->
+      <div class="calc-actions">
+        <button class="action-btn" onclick="showAIExplain()">🤖 Explain</button>
+        <button class="action-btn" onclick="addToFavorites()">⭐ Favorite</button>
+        <button class="action-btn" onclick="copyResult()">📋 Copy</button>
+      </div>
+    </div>
+
+    <!-- ── Equation Solver ──────────────────────────────────────────────────── -->
+    <div class="calc-panel glass" id="panel-equation">
+      <h3 class="panel-title">Equation Solver</h3>
+      <div class="form-row">
+        <label class="form-label">Equation Type</label>
+        <select class="form-input" id="equationType">
+          <option value="linear">Linear (ax + b = c)</option>
+          <option value="quadratic">Quadratic (ax² + bx + c = 0)</option>
+          <option value="polynomial">Polynomial</option>
+          <option value="system">System of Equations (use ; separator)</option>
+          <option value="differential">Differential Equation</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Enter Equation(s)</label>
+        <input type="text" class="form-input" id="equationInput"
+               placeholder="e.g. x**2 - 5*x + 6 = 0 or x+y=5; x-y=1 (system)" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Variable(s) (comma-separated)</label>
+        <input type="text" class="form-input" id="equationVars" value="x" placeholder="x, y" />
+      </div>
+      <button class="btn-calc" onclick="solveEquation()">Solve Equation</button>
+      <div class="result-box glass" id="equationResult"></div>
+    </div>
+
+    <!-- ── Matrix Calculator ────────────────────────────────────────────────── -->
+    <div class="calc-panel glass" id="panel-matrix">
+      <h3 class="panel-title">Matrix Calculator</h3>
+      <div class="matrix-controls">
+        <div>
+          <label class="form-label">Size</label>
+          <select class="form-input-sm" id="matrixSize" onchange="buildMatrixInputs()">
+            <option value="2">2×2</option>
+            <option value="3">3×3</option>
+            <option value="4">4×4</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Operation</label>
+          <select class="form-input-sm" id="matrixOp">
+            <option value="det">Determinant</option>
+            <option value="inverse">Inverse</option>
+            <option value="transpose">Transpose</option>
+            <option value="eigenvalues">Eigenvalues</option>
+            <option value="eigenvectors">Eigenvectors</option>
+            <option value="rank">Rank</option>
+            <option value="trace">Trace</option>
+            <option value="rref">RREF</option>
+            <option value="multiply">A × B</option>
+            <option value="add">A + B</option>
+          </select>
+        </div>
+      </div>
+      <div class="matrices-row">
+        <div>
+          <div class="matrix-label">Matrix A</div>
+          <div class="matrix-grid" id="matA"></div>
+        </div>
+        <div id="matBWrapper" style="display:none;">
+          <div class="matrix-label">Matrix B</div>
+          <div class="matrix-grid" id="matB"></div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="computeMatrix()">Compute</button>
+      <div class="result-box glass" id="matrixResult"></div>
+    </div>
+
+    <!-- ── Statistics ───────────────────────────────────────────────────────── -->
+    <div class="calc-panel glass" id="panel-statistics">
+      <h3 class="panel-title">Statistical Analysis</h3>
+      <div class="form-row">
+        <label class="form-label">Dataset (comma-separated numbers)</label>
+        <input type="text" class="form-input" id="statsData"
+               placeholder="e.g. 1, 2, 3, 4, 5, 6, 7, 8" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Analysis Type</label>
+        <select class="form-input" id="statsOp">
+          <option value="summary">Full Summary</option>
+          <option value="regression">Linear Regression</option>
+          <option value="distribution">Normal Distribution</option>
+          <option value="correlation">Correlation (paired: first half=X, second=Y)</option>
+        </select>
+      </div>
+      <button class="btn-calc" onclick="computeStats()">Analyze</button>
+      <div class="result-box glass" id="statsResult"></div>
+      <canvas id="statsChart" height="200" style="display:none;margin-top:1rem;"></canvas>
+    </div>
+
+    <!-- ── Financial Calculator ─────────────────────────────────────────────── -->
+    <div class="calc-panel glass" id="panel-financial">
+      <h3 class="panel-title">Financial Calculator</h3>
+      <div class="form-row">
+        <label class="form-label">Calculator Type</label>
+        <select class="form-input" id="finType" onchange="updateFinForm()">
+          <option value="emi">EMI / Loan</option>
+          <option value="compound_interest">Compound Interest</option>
+          <option value="simple_interest">Simple Interest</option>
+          <option value="investment">Investment / SIP</option>
+          <option value="inflation">Inflation</option>
+          <option value="profit_loss">Profit & Loss</option>
+          <option value="tax">Tax</option>
+        </select>
+      </div>
+      <div id="finFields" class="fin-fields"></div>
+      <button class="btn-calc" onclick="computeFinancial()">Calculate</button>
+      <div class="result-box glass" id="finResult"></div>
+      <canvas id="finChart" height="200" style="display:none;margin-top:1rem;"></canvas>
+    </div>
+
+    <!-- ── Unit Converter ───────────────────────────────────────────────────── -->
+    <div class="calc-panel glass" id="panel-units">
+      <h3 class="panel-title">Unit Converter</h3>
+      <div class="form-row">
+        <label class="form-label">Category</label>
+        <select class="form-input" id="unitCategory" onchange="updateUnitOptions()">
+          <option value="length">Length</option>
+          <option value="weight">Weight / Mass</option>
+          <option value="temperature">Temperature</option>
+          <option value="area">Area</option>
+          <option value="volume">Volume</option>
+          <option value="speed">Speed</option>
+          <option value="pressure">Pressure</option>
+          <option value="energy">Energy</option>
+          <option value="time">Time</option>
+          <option value="data">Data Storage</option>
+          <option value="power">Power</option>
+          <option value="frequency">Frequency</option>
+        </select>
+      </div>
+      <div class="unit-row">
+        <div class="unit-col">
+          <label class="form-label">Value</label>
+          <input type="number" class="form-input" id="unitValue" placeholder="Enter value" />
+        </div>
+        <div class="unit-col">
+          <label class="form-label">From</label>
+          <select class="form-input" id="unitFrom"></select>
+        </div>
+        <div class="unit-arrow">→</div>
+        <div class="unit-col">
+          <label class="form-label">To</label>
+          <select class="form-input" id="unitTo"></select>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="convertUnits()">Convert</button>
+      <div class="result-box glass" id="unitResult"></div>
+    </div>
+
+    <!-- ── Graphing ──────────────────────────────────────────────────────────── -->
+    <div class="calc-panel glass" id="panel-graph">
+      <h3 class="panel-title">Function Grapher</h3>
+      <div class="graph-controls">
+        <div class="form-row">
+          <label class="form-label">Graph Type</label>
+          <select class="form-input" id="graphType">
+            <option value="2d">2D Cartesian</option>
+            <option value="3d">3D Surface</option>
+            <option value="polar">Polar</option>
+            <option value="parametric">Parametric</option>
+          </select>
+        </div>
+        <div id="graphFunctionInputs">
+          <div class="form-row">
+            <label class="form-label">f(x) =</label>
+            <input type="text" class="form-input fn-input" id="graphFn1" placeholder="sin(x)" value="sin(x)" />
+          </div>
+          <div class="form-row">
+            <label class="form-label">g(x) = (optional)</label>
+            <input type="text" class="form-input fn-input" id="graphFn2" placeholder="cos(x)" />
+          </div>
+        </div>
+        <div class="x-range-row">
+          <div>
+            <label class="form-label">x min</label>
+            <input type="number" class="form-input-sm" id="xMin" value="-10" />
+          </div>
+          <div>
+            <label class="form-label">x max</label>
+            <input type="number" class="form-input-sm" id="xMax" value="10" />
+          </div>
+        </div>
+        <button class="btn-calc" onclick="plotGraph()">Plot Graph</button>
+      </div>
+      <div id="graphPlot" class="graph-container"></div>
+    </div>
+
+    <!-- ── Base Converter ───────────────────────────────────────────────────── -->
+    <div class="calc-panel glass" id="panel-base">
+      <h3 class="panel-title">Number Base Converter</h3>
+      <div class="base-grid">
+        <div class="form-row">
+          <label class="form-label">Input</label>
+          <input type="text" class="form-input" id="baseInput" placeholder="Enter number" oninput="convertBase()" />
+        </div>
+        <div class="form-row">
+          <label class="form-label">From Base</label>
+          <select class="form-input" id="fromBase" onchange="convertBase()">
+            <option value="10" selected>Decimal (10)</option>
+            <option value="2">Binary (2)</option>
+            <option value="8">Octal (8)</option>
+            <option value="16">Hexadecimal (16)</option>
+          </select>
+        </div>
+      </div>
+      <div class="base-results" id="baseResults"></div>
+    </div>
+
+    <!-- ── Percentage ────────────────────────────────────────────────────────── -->
+    <div class="calc-panel glass" id="panel-percentage">
+      <h3 class="panel-title">Percentage Calculator</h3>
+      <div class="pct-tabs">
+        <button class="pct-tab active" onclick="setPctType('percent_of', this)">X% of Y</button>
+        <button class="pct-tab" onclick="setPctType('percent_change', this)">% Change</button>
+        <button class="pct-tab" onclick="setPctType('what_percent', this)">X is Y% of?</button>
+        <button class="pct-tab" onclick="setPctType('add_percent', this)">Add %</button>
+        <button class="pct-tab" onclick="setPctType('remove_percent', this)">Remove %</button>
+      </div>
+      <div id="pctFields" class="pct-fields"></div>
+      <button class="btn-calc" onclick="computePercentage()">Calculate</button>
+      <div class="result-box glass" id="pctResult"></div>
+    </div>
+
+  </div><!-- /.calc-main -->
+
+  <!-- Right: AI Panel -->
+  <div class="ai-panel glass">
+    <!-- AI Chat -->
+    <div class="ai-tabs">
+      <button class="ai-tab active" onclick="switchAITab('chat', this)">💬 Chat</button>
+      <button class="ai-tab" onclick="switchAITab('explain', this)">🔍 Explain</button>
+      <button class="ai-tab" onclick="switchAITab('rag', this)">📚 RAG</button>
+      <button class="ai-tab" onclick="switchAITab('formulas', this)">📐 Formulas</button>
+    </div>
+
+    <!-- Chat tab -->
+    <div class="ai-content active" id="aiTab-chat">
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg ai-msg">
+          <div class="chat-avatar">🤖</div>
+          <div class="chat-bubble">
+            Hi! I'm your AI Math Assistant. Ask me anything about mathematics!
+            <br/><br/>Try: <em>"What is the quadratic formula?"</em> or <em>"Explain Euler's identity"</em>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput"
+               placeholder="Ask a math question…" onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="chat-send" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+
+    <!-- Explain tab -->
+    <div class="ai-content" id="aiTab-explain">
+      <div class="explain-placeholder" id="explainContent">
+        <div style="text-align:center;padding:2rem;color:var(--text-secondary)">
+          <div style="font-size:3rem">🔍</div>
+          <p>Click <strong>🤖 Explain</strong> on any calculation to see a step-by-step breakdown here.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RAG tab -->
+    <div class="ai-content" id="aiTab-rag">
+      <div class="rag-search-row">
+        <input type="text" class="chat-input" id="ragQuery"
+               placeholder="Search knowledge base…" onkeydown="if(event.key==='Enter')ragSearch()" />
+        <button class="chat-send" onclick="ragSearch()">🔍</button>
+      </div>
+      <div class="rag-results" id="ragResults">
+        <p style="color:var(--text-secondary);text-align:center;padding:1rem;font-size:0.85rem">
+          Search the offline mathematical knowledge base powered by ChromaDB + Sentence Transformers.
+        </p>
+      </div>
+    </div>
+
+    <!-- Formulas tab -->
+    <div class="ai-content" id="aiTab-formulas">
+      <div class="formulas-list" id="formulasList">
+        <div class="loading-spinner">Loading formulas…</div>
+      </div>
+    </div>
+
+  </div><!-- /.ai-panel -->
+
+</div><!-- /.calc-layout -->
+{% endblock %}
+
+{% block extra_js %}
+<script>window.CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').content;</script>
+<script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
+<script src="{{ url_for('static', filename='js/graphing.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ai-chat.js') }}"></script>
+<script src="{{ url_for('static', filename='js/units.js') }}"></script>
+<script src="{{ url_for('static', filename='js/financial.js') }}"></script>
+<script src="{{ url_for('static', filename='js/statistics.js') }}"></script>
+<script>
+// Load from URL params
+const urlParams = new URLSearchParams(location.search);
+if (urlParams.has('expr')) {
+  document.getElementById('displayExpr').textContent = urlParams.get('expr');
+  if (urlParams.has('mode')) switchMode(urlParams.get('mode'));
+}
+// Load formula suggestions on start
+loadFormulas();
+buildMatrixInputs();
+updateFinForm();
+updateUnitOptions();
+setPctType('percent_of', document.querySelector('.pct-tab'));
+</script>
+{% endblock %}

@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Smart Calculator AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar glass">
+    <div class="sidebar-user">
+      <div class="user-avatar" style="background:{{ current_user.avatar_color }}">
+        {{ current_user.username[0].upper() }}
+      </div>
+      <div class="user-info">
+        <div class="user-name">{{ current_user.username }}</div>
+        <div class="user-since">Member since {{ current_user.created_at.strftime('%b %Y') }}</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#overview" class="sidebar-link active" data-section="overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Overview
+      </a>
+      <a href="#history" class="sidebar-link" data-section="history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        History
+      </a>
+      <a href="#favorites" class="sidebar-link" data-section="favorites">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Favorites
+      </a>
+      <a href="{{ url_for('calculator_page') }}" class="sidebar-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="8" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="12" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/></svg>
+        Calculator
+      </a>
+      <a href="{{ url_for('learning') }}" class="sidebar-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Learning
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="btn-generate-report" id="generateReportBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Export PDF Report
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="dashboard-main">
+
+    <!-- Overview Section -->
+    <section id="overview" class="dash-section active">
+      <div class="dash-header">
+        <h1 class="dash-title">Welcome back, <span class="gradient-text">{{ current_user.username }}</span> 👋</h1>
+        <p class="dash-sub">Here's your mathematical activity summary</p>
+      </div>
+
+      <!-- Stats cards -->
+      <div class="stats-grid">
+        <div class="stat-card glass">
+          <div class="stat-card-icon" style="background:linear-gradient(135deg,#6c63ff,#a855f7)">∑</div>
+          <div class="stat-card-content">
+            <div class="stat-card-num">{{ total_calcs }}</div>
+            <div class="stat-card-label">Total Calculations</div>
+          </div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-card-icon" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">📅</div>
+          <div class="stat-card-content">
+            <div class="stat-card-num">{{ today_calcs }}</div>
+            <div class="stat-card-label">Today's Calculations</div>
+          </div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-card-icon" style="background:linear-gradient(135deg,#10b981,#06b6d4)">⭐</div>
+          <div class="stat-card-content">
+            <div class="stat-card-num" id="favCount">-</div>
+            <div class="stat-card-label">Saved Favorites</div>
+          </div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-card-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">🤖</div>
+          <div class="stat-card-content">
+            <div class="stat-card-num" id="ragCount">-</div>
+            <div class="stat-card-label">KB Documents</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="charts-row">
+        <div class="chart-card glass">
+          <div class="chart-header">
+            <h3>Weekly Activity</h3>
+            <span class="chart-sub">Calculations per day</span>
+          </div>
+          <canvas id="weeklyChart" height="200"></canvas>
+        </div>
+        <div class="chart-card glass">
+          <div class="chart-header">
+            <h3>Calculator Modes</h3>
+            <span class="chart-sub">Usage distribution</span>
+          </div>
+          <canvas id="modesChart" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent calculations -->
+      <div class="recent-card glass">
+        <div class="recent-header">
+          <h3>Recent Calculations</h3>
+          <a href="#history" class="see-all" onclick="switchDashSection('history')">See all →</a>
+        </div>
+        <div class="recent-list">
+          {% for calc in recent %}
+          <div class="recent-item">
+            <div class="recent-mode-badge mode-{{ calc.mode }}">{{ calc.mode }}</div>
+            <div class="recent-expr">{{ calc.expression[:60] }}{% if calc.expression|length > 60 %}...{% endif %}</div>
+            <div class="recent-result">= {{ calc.result[:30] }}{% if calc.result and calc.result|length > 30 %}...{% endif %}</div>
+            <div class="recent-time">{{ calc.created_at.strftime('%b %d, %H:%M') }}</div>
+            <button class="recent-reuse" onclick="reuseCalc('{{ calc.expression|replace("'","\\'")|replace('"','\\"') }}', '{{ calc.mode }}')">↗</button>
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <div style="font-size:3rem">🧮</div>
+            <p>No calculations yet. <a href="{{ url_for('calculator_page') }}">Start calculating!</a></p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- History Section -->
+    <section id="history" class="dash-section">
+      <div class="dash-header">
+        <h2 class="dash-title">Calculation History</h2>
+        <div class="dash-actions">
+          <input type="text" class="search-input" id="historySearch" placeholder="Search calculations..." />
+        </div>
+      </div>
+      <div class="glass history-container" id="historyContainer">
+        <div class="loading-spinner">Loading history…</div>
+      </div>
+      <div class="pagination" id="historyPagination"></div>
+    </section>
+
+    <!-- Favorites Section -->
+    <section id="favorites" class="dash-section">
+      <div class="dash-header">
+        <h2 class="dash-title">Favorite Formulas</h2>
+      </div>
+      <div class="fav-grid" id="favoritesGrid">
+        <div class="loading-spinner">Loading favorites…</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').content;
+const weeklyData = {{ weekly | safe }};
+
+// Init charts
+document.addEventListener('DOMContentLoaded', async () => {
+  // Weekly chart
+  new Chart(document.getElementById('weeklyChart'), {
+    type: 'bar',
+    data: {
+      labels: weeklyData.map(d => d.date),
+      datasets: [{
+        label: 'Calculations',
+        data: weeklyData.map(d => d.count),
+        backgroundColor: 'rgba(108,99,255,0.6)',
+        borderColor: '#6c63ff',
+        borderWidth: 2, borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true, plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        x: { ticks: { color: '#888' }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Analytics for modes chart
+  try {
+    const res = await fetch('/api/analytics', { headers: { 'X-CSRFToken': window.CSRF_TOKEN } });
+    const data = await res.json();
+    const modes = Object.keys(data.by_mode || {});
+    const counts = Object.values(data.by_mode || {});
+    if (modes.length > 0) {
+      new Chart(document.getElementById('modesChart'), {
+        type: 'doughnut',
+        data: {
+          labels: modes.map(m => m.charAt(0).toUpperCase()+m.slice(1)),
+          datasets: [{ data: counts,
+            backgroundColor: ['#6c63ff','#a855f7','#06b6d4','#10b981','#f59e0b','#ef4444','#ec4899','#8b5cf6'],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'right', labels: { color: '#888', boxWidth: 12 } } } }
+      });
+    }
+    document.getElementById('ragCount').textContent = data.kb_count || '30+';
+  } catch(e) {}
+
+  // Load counts
+  try {
+    const fres = await fetch('/api/favorites', { headers: { 'X-CSRFToken': window.CSRF_TOKEN } });
+    const fdata = await fres.json();
+    document.getElementById('favCount').textContent = fdata.items?.length || 0;
+  } catch(e) {}
+
+  loadHistory(1);
+  loadFavorites();
+});
+
+// Section switching
+function switchDashSection(section) {
+  document.querySelectorAll('.dash-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(section)?.classList.add('active');
+  document.querySelector(`[data-section="${section}"]`)?.classList.add('active');
+}
+document.querySelectorAll('.sidebar-link[data-section]').forEach(link => {
+  link.addEventListener('click', e => { e.preventDefault(); switchDashSection(link.dataset.section); });
+});
+
+// Load history
+let historyPage = 1;
+async function loadHistory(page=1, search='') {
+  const container = document.getElementById('historyContainer');
+  container.innerHTML = '<div class="loading-spinner">Loading…</div>';
+  try {
+    const url = `/api/history?page=${page}&search=${encodeURIComponent(search)}`;
+    const res = await fetch(url, { headers: { 'X-CSRFToken': window.CSRF_TOKEN } });
+    const data = await res.json();
+    if (!data.items?.length) { container.innerHTML = '<div class="empty-state"><div style="font-size:3rem">📋</div><p>No calculations found.</p></div>'; return; }
+    container.innerHTML = data.items.map(c => `
+      <div class="history-item">
+        <span class="recent-mode-badge mode-${c.mode}">${c.mode}</span>
+        <div class="history-expr">${escapeHtml(c.expression)}</div>
+        <div class="history-result">= ${escapeHtml(c.result || '')}</div>
+        <div class="history-meta">
+          <span>${new Date(c.created_at).toLocaleString()}</span>
+          <button onclick="deleteCalc(${c.id})" class="btn-danger-sm">🗑</button>
+        </div>
+      </div>`).join('');
+    // Pagination
+    const pag = document.getElementById('historyPagination');
+    pag.innerHTML = '';
+    for (let i=1; i<=data.pages; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'page-btn' + (i===page?' active':'');
+      btn.textContent = i;
+      btn.onclick = () => loadHistory(i, document.getElementById('historySearch').value);
+      pag.appendChild(btn);
+    }
+  } catch(e) { container.innerHTML = '<div class="empty-state"><p>Failed to load history.</p></div>'; }
+}
+
+async function deleteCalc(id) {
+  if (!confirm('Delete this calculation?')) return;
+  await fetch(`/api/history/${id}`, { method: 'DELETE', headers: { 'X-CSRFToken': window.CSRF_TOKEN } });
+  loadHistory(historyPage);
+}
+
+document.getElementById('historySearch').addEventListener('input', function() {
+  clearTimeout(this._t);
+  this._t = setTimeout(() => loadHistory(1, this.value), 400);
+});
+
+// Load favorites
+async function loadFavorites() {
+  const grid = document.getElementById('favoritesGrid');
+  try {
+    const res = await fetch('/api/favorites', { headers: { 'X-CSRFToken': window.CSRF_TOKEN } });
+    const data = await res.json();
+    if (!data.items?.length) { grid.innerHTML = '<div class="empty-state"><div style="font-size:3rem">⭐</div><p>No favorites yet. Star calculations from the Calculator tab.</p></div>'; return; }
+    grid.innerHTML = data.items.map(f => `
+      <div class="fav-card glass">
+        <div class="fav-name">${escapeHtml(f.name)}</div>
+        <div class="fav-expr">${escapeHtml(f.expression)}</div>
+        <div class="fav-result">= ${escapeHtml(f.result || '')}</div>
+        <div class="fav-actions">
+          <button onclick="reuseCalc('${f.expression.replace(/'/g,"\\'")}','basic')" class="btn-sm-primary">Use</button>
+          <button onclick="deleteFav(${f.id})" class="btn-sm-danger">Delete</button>
+        </div>
+      </div>`).join('');
+  } catch(e) { grid.innerHTML = '<div class="empty-state"><p>Failed to load.</p></div>'; }
+}
+
+async function deleteFav(id) {
+  await fetch(`/api/favorites/${id}`, { method: 'DELETE', headers: { 'X-CSRFToken': window.CSRF_TOKEN } });
+  loadFavorites();
+}
+
+function reuseCalc(expr, mode) {
+  window.location.href = `/calculator?expr=${encodeURIComponent(expr)}&mode=${mode}`;
+}
+
+// PDF Report
+document.getElementById('generateReportBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('generateReportBtn');
+  btn.textContent = 'Generating…'; btn.disabled = true;
+  try {
+    const hres = await fetch('/api/history?page=1', { headers: { 'X-CSRFToken': window.CSRF_TOKEN } });
+    const hdata = await hres.json();
+    const ids = hdata.items?.map(c => c.id) || [];
+    const res = await fetch('/api/report/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.CSRF_TOKEN },
+      body: JSON.stringify({ calc_ids: ids, include_graphs: true })
+    });
+    if (res.ok) {
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'smart_calc_report.pdf'; a.click();
+    }
+  } catch(e) { alert('Report generation failed.'); }
+  btn.textContent = '📄 Export PDF Report'; btn.disabled = false;
+});
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
